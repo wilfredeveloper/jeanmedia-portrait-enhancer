@@ -22,6 +22,7 @@ release/
 src-tauri/gen/
 
 # Private photographs, machine-specific launch state and audit outputs
+photos-repository/
 *.jpg
 *.jpeg
 *.JPG
