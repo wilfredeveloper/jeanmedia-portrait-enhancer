@@ -15,7 +15,7 @@ def progress(stage, value):
 def session(path):
     import onnxruntime as ort
     options = ort.SessionOptions()
-    options.intra_op_num_threads = 2
+    options.intra_op_num_threads = 0  # 0 = one thread per physical core
     options.inter_op_num_threads = 1
     options.log_severity_level = 3
     if Path(path).name in ('birefnet-general-lite.onnx','lama_fp32.onnx'):

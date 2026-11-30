@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import sys
 
+import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
@@ -79,9 +80,13 @@ def apply(rgb, grade):
     idx = np.clip(rgb, 0, 255).astype(np.uint8)
     out = np.stack([lut[c][idx[..., c]] for c in range(3)], -1)
     h, w = out.shape[:2]
-    rho = radius(h, w) * (len(vig) - 1)
-    gain = np.interp(rho, np.arange(len(vig)), vig).astype(np.float32)
-    return np.clip(out * gain[..., None], 0, 255)
+    # the vignette is smooth: evaluate it at 1/8 size and upsample
+    sh, sw = max(2, h // 8), max(2, w // 8)
+    rho = radius(sh, sw) * (len(vig) - 1)
+    gain = cv2.resize(np.interp(rho, np.arange(len(vig)), vig).astype(np.float32), (w, h),
+                      interpolation=cv2.INTER_LINEAR)
+    out *= gain[..., None]
+    return np.clip(out, 0, 255, out=out)
 
 
 def main():
