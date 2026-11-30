@@ -49,9 +49,10 @@ def cloth_mask(rgb_small, keep):
         return cv2.resize(out, (w, h), interpolation=cv2.INTER_LINEAR)
 
     departs = lambda light: luma - light > np.maximum(25, .6 * light)
-    # narrow bright structures: paper, tape, writing, poles
-    narrow = departs(broad(luma, .12))
-    coloured = chroma - broad(chroma, .12) > 28  # e.g. gold wallpaper
+    # bounded bright structures up to ~1/5 of the frame: paper, tape,
+    # writing, poles, wall strips, boxes. Broad sheen is wider than that.
+    narrow = departs(broad(luma, .2))
+    coloured = chroma - broad(chroma, .2) > 28  # e.g. gold wallpaper
     # broad bright regions are walls only if they end in a sharp edge; light
     # falls off gradually, materials don't
     wide = departs(broad(luma, .4)) & ~narrow
